@@ -1,0 +1,878 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=27mm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs,array,microtype}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{enumitem}
+\setlist{nosep}
+\setlength{\emergencystretch}{3em}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\Tr}{Tr}
+\DeclareMathOperator{\osc}{osc}
+\DeclareMathOperator{\Var}{Var}
+\DeclareMathOperator{\ad}{ad}
+\newcommand{\id}{\mathbf 1}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ord}{\mathrm{ord}}
+\newcommand{\can}{\mathrm{can}}
+\newcommand{\D}{D}
+\newcommand{\norm}[1]{\left\lVert #1\right\rVert}
+\title{Sharp interaction bounds for ordinary and canonical information fluctuations}
+\author{Willy Nilsson\\Independent researcher\\
+\small Research direction: Willy Nilsson\\
+\small Mathematical development, proofs, formalization and writing: ChatGPT}
+\date{13 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+We study how an interaction controls fluctuations of information defined
+against the actual marginals of a finite thermal state. For a faithful
+bipartite Gibbs state with Hamiltonian \(H_A+H_C+W\), inverse temperature
+\(\beta>0\), and \(\delta=\beta\osc(W)\), we prove
+\(V_{\can}\leq\kappa(2\delta)I-I^2\), where \(I\) is mutual information,
+\(V_{\can}\) is its Bogoliubov--Kubo--Mori variance, and
+\(\kappa(x)=x^2/(x-1+e^{-x})\), with \(\kappa(0)=2\).
+The coefficient is optimal uniformly over finite dimensions. No
+commutation hypothesis or bound on local energy widths is needed.
+The proof combines a marginal logarithm inequality with the established
+BMV representation. For ordinary conditional-information variance, the
+same sharp coefficient holds if the state commutes with a faithful
+product reference; energy-conserving Gibbs interactions are a physical
+instance, including fully quantum conditioning systems.
+The unrestricted ordinary statement fails strongly: separable
+two-qubit Gibbs states can have interaction norms, all fixed-order
+commutator norms, and all fixed-window imaginary-time perturbation
+norms tending to zero while \(V_{\ord}/I\) diverges and
+\(V_{\can}/I\) tends to two. Their absolute moments still vanish.
+An accompanying Lean development verifies the finite classical
+conditional Gibbs bound from explicit distributions and marginals.
+The quantum arguments and optimality limits are written proofs,
+supported by reproducible diagnostics; they are not claimed as
+formally verified.
+\end{abstract}
+
+\section{Question, definitions and scope}
+
+The interaction across a partition can control the information shared
+between its two parts without controlling their internal energy scales.
+For a finite Gibbs state
+\[
+ \rho=\frac{e^{-\beta H}}{\Tr e^{-\beta H}},
+ \qquad H=H_A+H_C+W,
+\]
+the Gibbs variational argument gives the established thermal
+mutual-information bound
+\begin{equation}
+ I(A:C)_\rho
+ \leq \beta\Tr W(\rho_A\otimes\rho_C-\rho)
+ \leq \beta\osc(W).
+ \label{eq:mean-area}
+\end{equation}
+This is the interaction form of the thermal area-law argument of
+Wolf, Verstraete, Hastings and Cirac \cite{WolfEtAl2008}.
+Here \(\osc(X)=\lambda_{\max}(X)-\lambda_{\min}(X)\) for a
+Hermitian matrix \(X\). The decomposition into local Hamiltonians and
+an interaction is part of the specified physical data.
+
+The corresponding question for fluctuations has two answers, depending
+on the covariance used. All states below are faithful and finite
+dimensional, and all logarithms are natural. For bipartite mutual
+information set
+\begin{equation}
+ \sigma=\rho_A\otimes\rho_C,\quad
+ K=\log\rho-\log\sigma,\quad
+ I=\Tr\rho K.
+ \label{eq:mi}
+\end{equation}
+For tripartite conditional mutual information use
+\begin{equation}
+ K=\log\rho-\log\rho_{AB}-\log\rho_{BC}+\log\rho_B,
+ \qquad I=I(A:C\mid B)_\rho=\Tr\rho K.
+ \label{eq:cmi}
+\end{equation}
+Subsystem operators are always lifted to the full tensor product.
+The ordinary and canonical moments are
+\begin{align}
+ Q_{\ord}&=\Tr\rho K^2,
+ &V_{\ord}&=Q_{\ord}-I^2, \label{eq:ord}\\
+ Q_{\can}&=\int_0^1\Tr(\rho^s K\rho^{1-s}K)\,ds,
+ &V_{\can}&=Q_{\can}-I^2. \label{eq:can}
+\end{align}
+They agree when \([\rho,K]=0\). The canonical form is the
+Bogoliubov--Kubo--Mori covariance. It measures the curvature of a
+logarithmic partition function:
+\[
+ \left.\frac{d^2}{dt^2}\log\Tr e^{\log\rho+tK}\right|_{t=0}
+ =V_{\can}.
+\]
+Ordinary variance is the variance of a projective measurement of the
+observable \(K\) in \(\rho\). These definitions should not be
+interchanged in a noncommuting system.
+
+Our principal conclusions are as follows. An arbitrary bipartite Gibbs
+interaction controls \(V_{\can}/I\) with the sharp coefficient
+\(\kappa(2\beta\osc W)\). A common product symmetry controls
+\(V_{\ord}/I\) with the same coefficient, even for fully quantum
+conditional information. In the absence of that symmetry, arbitrarily
+small absolute perturbations can have unbounded ordinary ratio.
+The counterexamples are separable. Thus the relevant distinction
+does not require entanglement.
+
+The ingredients include established operator Jensen inequalities
+\cite{HansenPedersen2003}, Stahl's proof of the BMV conjecture
+\cite{Stahl2013}, the Nussbaum--Szko{\l}a representation
+\cite{NussbaumSzkola2009}, and strong subadditivity
+\cite{LiebRuskai1973}. Ordinary and canonical covariance, and their
+coherence difference, are established objects
+\cite{LambertSorensen2023,FrerotRoscilde2016}.
+The results here concern their explicit interaction-width
+specialization, actual marginal references, sharpness, and compatible
+counterexamples. A focused literature search has not established
+priority for those specializations. No claim of independent human
+peer review is made.
+
+\section{A scalar comparison}
+
+Define
+\begin{equation}
+ h(u)=e^{-u}-1+u,\qquad
+ \kappa(R)=
+ \begin{cases}
+ R^2/h(R),&R>0,\\
+ 2,&R=0.
+ \end{cases}
+ \label{eq:kappa}
+\end{equation}
+This scalar comparison is a functional-domination argument of the
+kind used for divergence inequalities \cite{SasonVerdu2016}.
+We include its short proof because it specifies exactly which
+quantum-to-classical representation is needed later.
+
+\begin{lemma}[Upper-endpoint comparison]\label{lem:scalar}
+For \(R\geq0\) and every real \(u\leq R\),
+\[
+ u^2\leq\kappa(R)h(u).
+\]
+Consequently, if \(U\leq R\) is a real random variable and
+\(\E e^{-U}=z\leq1\), then
+\begin{equation}
+ \E U^2\leq\kappa(R)(\E U+z-1)
+ \leq\kappa(R)\E U.
+ \label{eq:scalar-transfer}
+\end{equation}
+\end{lemma}
+\begin{proof}
+Taylor's formula with integral remainder gives, for every real \(u\),
+\[
+ h(u)=u^2\int_0^1(1-s)e^{-su}\,ds.
+\]
+The integral decreases as \(u\) increases. For \(u\leq R\) it is
+at least \(h(R)/R^2\) if \(R>0\), and at least \(1/2\)
+if \(R=0\). This proves the pointwise inequality, including
+\(u=0\). Averaging proves \eqref{eq:scalar-transfer}.
+\end{proof}
+
+In particular, only an upper endpoint for \(U\) is needed; its lower
+endpoint may vary. The coefficient is continuous at zero and grows
+asymptotically like \(R\). In the applications below the raw second
+moment is bounded first, and the square of the actual mean is then
+subtracted.
+
+\section{Finite classical conditional Gibbs systems}
+
+Let \(p(b,a,c)>0\) be a normalized distribution on finite nonempty
+sets. Write \(p_b(a,c)=p(a,c\mid b)\), and let \(p_b^A,p_b^C\)
+be its actual marginals. Define
+\[
+ U(b,a,c)=\log\frac{p_b(a,c)}{p_b^A(a)p_b^C(c)},\qquad
+ I=\E_p U,\quad Q=\E_p U^2,\quad V=Q-I^2.
+\]
+Here \(I\) is classical conditional mutual information.
+
+\begin{theorem}[Classical interaction bound]\label{thm:classical}
+Suppose
+\begin{equation}
+ p(b,a,c)=\frac{1}{Z}
+ \exp\bigl(-\beta[f(b,a)+g(b,c)+W(b,a,c)]\bigr),
+ \label{eq:classical-gibbs}
+\end{equation}
+where \(\beta>0\), \(f,g,W\) are arbitrary real functions,
+and
+\[
+ \delta=\beta\max_b
+ \bigl(\max_{a,c}W(b,a,c)-\min_{a,c}W(b,a,c)\bigr).
+\]
+Then
+\begin{equation}
+ |U|\leq2\delta,\qquad
+ Q\leq\kappa(2\delta)I,\qquad
+ V\leq\kappa(2\delta)I-I^2.
+ \label{eq:classical-bound}
+\end{equation}
+There is no bound on the local functions \(f\) and \(g\).
+\end{theorem}
+\begin{proof}
+Fix \(b\). In the logarithmic rectangle
+\[
+ R_{a,c;a',c'}
+ =\log\frac{p_b(a,c)p_b(a',c')}
+ {p_b(a,c')p_b(a',c)}
+\]
+both local functions and the partition function cancel. The two
+positive and two negative interaction terms give
+\(\lvert R_{a,c;a',c'}\rvert\leq2\delta\). Moreover,
+\[
+ e^{-U(b,a,c)}
+ =\sum_{a',c'}p_b(a',c')e^{-R_{a,c;a',c'}}.
+\]
+This convex combination lies between \(e^{-2\delta}\) and
+\(e^{2\delta}\). Hence \(|U|\leq2\delta\).
+The marginal normalization also gives
+\[
+ \E_p e^{-U}
+ =\sum_b p(b)\sum_{a,c}p_b^A(a)p_b^C(c)=1.
+\]
+Lemma~\ref{lem:scalar} proves the two moment bounds.
+\end{proof}
+
+The accompanying Lean proof constructs the globally normalized
+distribution \eqref{eq:classical-gibbs}, its actual marginal sums,
+the likelihood, and the conditional moments. It proves the rectangle
+identity, normalization, endpoint bound and both moment inequalities.
+It does not assume the endpoint bound as a substitute for deriving it
+from the interaction. The optimality argument in
+Section~\ref{sec:sharpness} remains a written proof.
+
+\section{The general quantum canonical bound}
+
+The next theorem needs no commutation hypothesis. The comparison
+product state need not equal the actual product of marginals.
+
+\begin{lemma}[Marginal logarithm comparison]\label{lem:marginal}
+Let \(\rho_{AC}\) and \(\tau=\tau_A\otimes\tau_C\) be faithful
+normalized states. Set \(E=\log\rho-\log\tau\). Then
+\begin{equation}
+ \log\rho_A\geq\log\tau_A+
+ \Tr_C[(\id_A\otimes\tau_C)E].
+ \label{eq:marginal-jensen}
+\end{equation}
+In particular, \(E\geq a\id\) implies
+\(\log\rho_A\geq\log\tau_A+a\id_A\).
+The analogous statements hold for \(C\).
+\end{lemma}
+\begin{proof}
+Choose an orthonormal eigenbasis
+\(\tau_C=\sum_j p_j|j\rangle\langle j|\).
+Let \(J_jx=x\otimes|j\rangle\) and
+\(X_j=J_j^*\rho J_j>0\); thus \(\rho_A=\sum_j X_j\).
+Operator concavity and compression Jensen for the logarithm
+\cite{HansenPedersen2003} imply
+\begin{align*}
+ \log\rho_A
+ &=\log\left(\sum_j p_jX_j/p_j\right)\\
+ &\geq\sum_j p_j\log X_j-\sum_jp_j\log p_j\,\id_A\\
+ &\geq\sum_jp_j J_j^*(\log\rho)J_j
+       -\sum_jp_j\log p_j\,\id_A\\
+ &=\log\tau_A+\sum_jp_j J_j^*EJ_j.
+\end{align*}
+The last sum is the weighted partial trace in
+\eqref{eq:marginal-jensen}. As a map of \(E\) it is positive
+and unital, proving the last assertion.
+\end{proof}
+
+\begin{lemma}[Canonical transfer from an operator upper bound]
+\label{lem:bmv}
+For faithful normalized \(\rho,\sigma\), put
+\(K=\log\rho-\log\sigma\), \(I=\Tr\rho K\).
+If \(K\leq R\id\), where \(R\geq0\), then
+\[
+ Q_{\can}\leq\kappa(R)I,\qquad
+ V_{\can}\leq\kappa(R)I-I^2.
+\]
+\end{lemma}
+\begin{proof}
+Put \(m=\lambda_{\min}K\) and \(M=\lambda_{\max}K\).
+The bounded-support form of Stahl's BMV representation
+\cite{Stahl2013} gives a positive measure \(\mu\) on
+\([m,M]\) such that
+\begin{equation}
+ Z(t)=\Tr e^{\log\sigma+tK}
+     =\int e^{tu}\,d\mu(u),\qquad t\geq0.
+ \label{eq:bmv}
+\end{equation}
+Indeed, apply BMV to \(M\id-K\geq0\), then multiply by
+\(e^{tM}\) and translate the representing variable.
+The support is contained in the interval between the extreme eigenvalues
+of \(K\).
+
+Since \(Z(0)=Z(1)=1\), the tilted measure
+\(dP(u)=e^u\,d\mu(u)\) is a probability measure and
+\[
+ \E_P e^{-U}=1,\qquad
+ \E_P U=Z'(1)=I.
+\]
+The Duhamel differentiation formula gives
+\[
+ \E_P U^2=Z''(1)
+ =\int_0^1\Tr(\rho^sK\rho^{1-s}K)\,ds=Q_{\can}.
+\]
+Compact support justifies differentiation of the integral.
+Now \(U\leq M\leq R\), so Lemma~\ref{lem:scalar} applies.
+\end{proof}
+
+The law in this proof represents canonical moments. An operator
+upper bound on \(K\) does not by itself bound the endpoint of the
+Nussbaum--Szko{\l}a law representing ordinary moments.
+
+\begin{theorem}[Sharp canonical interaction bound]\label{thm:canonical}
+Let \(\rho_{AC}\) be faithful and let
+\(\tau_A\otimes\tau_C\) be any faithful product state. Set
+\[
+ a=\lambda_{\min}(\log\rho-\log\tau),\quad
+ b=\lambda_{\max}(\log\rho-\log\tau),\quad\delta=b-a.
+\]
+For mutual information against the actual marginals,
+\begin{equation}
+ Q_{\can}\leq\kappa(2\delta)I,\qquad
+ V_{\can}\leq\kappa(2\delta)I-I^2.
+ \label{eq:canonical-main}
+\end{equation}
+For every \(\delta>0\), the coefficient is optimal uniformly
+over finite dimensions.
+\end{theorem}
+\begin{proof}
+Normalization and nonnegativity of relative entropy give
+\[
+ \Tr\tau(\log\rho-\log\tau)=-D(\tau\Vert\rho)\leq0,
+ \qquad
+ \Tr\rho(\log\rho-\log\tau)=D(\rho\Vert\tau)\geq0.
+\]
+Thus \(a\leq0\leq b\).
+Apply Lemma~\ref{lem:marginal} to both marginals. The actual
+mutual-information operator obeys
+\[
+ K\leq E-2a\id\leq(b-2a)\id\leq2(b-a)\id.
+\]
+Lemma~\ref{lem:bmv} yields \eqref{eq:canonical-main}.
+When \(\delta=0\), normalization implies \(\rho=\tau\),
+so the conclusion holds directly. Sharpness is proved in
+Section~\ref{sec:sharpness}.
+\end{proof}
+
+The sharper state-dependent endpoint \(b-2a\), or
+\(\lambda_{\max}K\) itself, may replace \(2\delta\).
+Only the latter uniform endpoint is needed for the physical result.
+
+\begin{corollary}[Arbitrary Gibbs interactions]\label{cor:gibbs}
+For \(\rho=e^{-\beta(H_A+H_C+W)}/Z\), with \(\beta>0\),
+\begin{equation}
+ \boxed{\quad V_{\can}(A:C)_\rho
+ \leq\kappa(2\beta\osc W)I(A:C)_\rho-I(A:C)_\rho^2.\quad}
+ \label{eq:gibbs-canonical}
+\end{equation}
+Neither local energy widths nor \([H_A+H_C,W]\) are constrained.
+\end{corollary}
+\begin{proof}
+Take the product Gibbs state of \(H_A+H_C\) as \(\tau\).
+Then \(\log\rho-\log\tau=-\beta W+c\id\) for a scalar
+\(c\), so \(\delta=\beta\osc W\).
+\end{proof}
+
+For a classical conditioning register
+\(\rho_{ABC}=\bigoplus_b p_b\rho^b_{AC}\), apply
+Theorem~\ref{thm:canonical} in each block. If the block
+widths are at most \(\delta_*\), then
+\[
+ I=\sum_b p_bI_b,\quad
+ Q_{\can}=\sum_bp_bQ_{\can,b}\leq\kappa(2\delta_*)I.
+\]
+Subtracting \(I^2\) retains the fluctuation of the block means:
+\[
+ V_{\can}=\sum_bp_bV_{\can,b}+\Var_p(I_b).
+\]
+This argument does not establish an unrestricted fully quantum
+conditional version. The positive \(\log\rho_B\) term in
+\eqref{eq:cmi} requires an upper comparison absent from
+Lemma~\ref{lem:marginal}.
+
+\section{Ordinary fluctuations under a common product symmetry}
+
+\begin{lemma}[Subnormalized conditional reference]\label{lem:trace}
+For any faithful tripartite state, define
+\[
+ T=\exp(\log\rho_{AB}+\log\rho_{BC}-\log\rho_B).
+\]
+Then \(z=\Tr T\leq1\).
+\end{lemma}
+\begin{proof}
+Set \(\omega=T/z\). Direct entropy algebra gives
+\[
+ \log z=-I(A:C\mid B)_\omega
+ -D(\omega_{AB}\Vert\rho_{AB})
+ -D(\omega_{BC}\Vert\rho_{BC})
+ +D(\omega_B\Vert\rho_B).
+\]
+Strong subadditivity \cite{LiebRuskai1973} and data
+processing under the partial trace
+\cite{Lindblad1975} show that this is nonpositive.
+\end{proof}
+
+\begin{theorem}[Sharp ordinary conditional bound]\label{thm:ordinary}
+Let \(\rho_{ABC}\) be faithful and commute with a faithful
+product state \(\tau=\tau_A\otimes\tau_B\otimes\tau_C\).
+Set
+\[
+ F=\tau^{-1}\rho,\quad
+ a=\log\lambda_{\min}F,\quad
+ b=\log\lambda_{\max}F,\quad\delta=b-a.
+\]
+For the actual conditional-information operator
+\eqref{eq:cmi},
+\begin{equation}
+ Q_{\ord}\leq\kappa(2\delta)(I+z-1)
+ \leq\kappa(2\delta)I,\qquad
+ V_{\ord}\leq\kappa(2\delta)I-I^2,
+ \label{eq:ordinary-main}
+\end{equation}
+where \(z\) is as in Lemma~\ref{lem:trace}.
+The coefficient is optimal uniformly over finite dimensions
+for every \(\delta>0\). Commutation of \(\rho\) and \(T\)
+is not assumed.
+\end{theorem}
+\begin{proof}
+Commutation with \(\tau\) implies commutation with
+\(\log\tau\), which is a sum of local logarithms.
+Partial tracing its commutator with \(\rho\) gives
+\[
+ [\rho_S,\log\tau_S]=0
+\]
+for every subsystem \(S\): the partial trace of a
+commutator with an operator on a discarded subsystem vanishes.
+The global spectral bounds give
+\(e^a\tau\leq\rho\leq e^b\tau\). After partial trace,
+and using marginal commutation, we obtain
+\[
+ F_S=\tau_S^{-1}\rho_S>0,\quad
+ a\id\leq\log F_S\leq b\id,\quad
+ \log\rho_S=\log\tau_S+\log F_S.
+\]
+Each lifted \(\log F_S\) commutes with the full
+\(\log\tau\).
+
+The product logarithms cancel in the conditional reference:
+\[
+ \log T=\log\tau+J,\quad
+ J=\log F_{AB}+\log F_{BC}-\log F_B,\quad
+ (2a-b)\id\leq J\leq(2b-a)\id.
+\]
+Both \(\rho\) and \(T\) preserve each eigenspace of
+\(\tau\). Choose their eigenvectors separately inside those
+spaces. In a space where \(\tau=q\id\), their
+logarithmic eigenvalues satisfy
+\[
+ \log p_i\in\log q+[a,b],\qquad
+ \log t_j\in\log q+[2a-b,2b-a].
+\]
+Eigenvectors from distinct spaces are orthogonal. Therefore
+every positive-weight atom of the Nussbaum--Szko{\l}a law
+\cite{NussbaumSzkola2009},
+\[
+ w_{ij}=p_i|\langle u_i,v_j\rangle|^2,\qquad
+ U_{ij}=\log p_i-\log t_j,
+\]
+lies in \([-2\delta,2\delta]\). Its moments satisfy
+\[
+ \sum_{ij}w_{ij}=1,\quad
+ \E U=I,\quad
+ \E U^2=Q_{\ord},\quad
+ \E e^{-U}=\Tr T=z\leq1.
+\]
+The second-moment identity follows by expanding the square
+and using that \(\rho\) commutes with \(\log\rho\).
+Lemma~\ref{lem:scalar} proves \eqref{eq:ordinary-main}.
+Sharpness follows from the classical examples of
+Section~\ref{sec:sharpness}, with a trivial \(B\).
+\end{proof}
+
+\begin{corollary}[Energy conservation]\label{cor:conservation}
+Let \(H_0=H_A+H_B+H_C\), \([H_0,W]=0\), and
+\(\rho=e^{-\beta(H_0+W)}/Z\). Then
+\[
+ V_{\ord}(A:C\mid B)_\rho
+ \leq\kappa(2\beta\osc W)I(A:C\mid B)_\rho
+      -I(A:C\mid B)_\rho^2.
+\]
+\end{corollary}
+\begin{proof}
+The product Gibbs state \(\tau=e^{-\beta H_0}/Z_0\)
+commutes with \(\rho\), and
+\(\log F=-\beta W+c\id\).
+\end{proof}
+
+This condition allows energy exchange within degenerate total-energy
+spaces, and allows entangled equilibrium states. It does not require
+the constituent terms of \(W\) to commute.
+For example, take a qubit and qutrit with equal level spacing \(E\):
+\[
+ H_A=E\operatorname{diag}(0,1),\qquad
+ H_C=E\operatorname{diag}(0,1,2),
+\]
+\[
+ W=g_1(|0,1\rangle\langle1,0|+\mathrm{h.c.})
+  +g_2(|0,2\rangle\langle1,1|+\mathrm{h.c.}).
+\]
+Then \([H_A+H_C,W]=0\) and
+\(\osc W=2\max(|g_1|,|g_2|)\).
+The partial transpose of the Gibbs state has a principal
+minor with determinant proportional to
+\[
+ \cosh(\beta g_2)-\sinh^2(\beta g_1).
+\]
+It is negative for \(\beta=E=1\), \(g_1=1.2\),
+\(g_2=0.4\), proving entanglement. Direct diagnostics give
+\(I\simeq0.23535375\), \(Q_{\ord}\simeq0.44122473\),
+and \(\norm{[\rho,\rho_A\otimes\rho_C]}\simeq0.00104226\).
+Thus the common product symmetry does not force the actual
+information reference to commute with the state.
+
+\section{Optimality over finite dimensions}\label{sec:sharpness}
+
+Fix \(\delta>0\), put \(r=e^\delta\), and give each
+endpoint the alphabet \(\{0,\ldots,k\}\).
+Assign weight \(r\) to \((0,0)\) and to every
+\((i,j)\) with \(i,j>0\), and weight \(1\) to the
+remaining mixed cells. Normalize by
+\[
+ Z_k=rk^2+2k+r.
+\]
+There are three classes. Their total probabilities and actual
+information values are
+\[
+\begin{array}{c|c|c}
+ \text{class}&\text{total probability}&\text{information value}\\ \hline
+ (0,0)&r/Z_k&
+ u_0=\log\!\bigl(rZ_k/(k+r)^2\bigr)\\
+ \text{mixed}&2k/Z_k&
+ u_1=\log\!\bigl(Z_k/[(k+r)(rk+1)]\bigr)\\
+ i,j>0&rk^2/Z_k&
+ u_2=\log\!\bigl(rZ_k/(rk+1)^2\bigr)
+\end{array}
+\]
+As \(k\to\infty\),
+\[
+ u_0\to2\delta,\qquad
+ ku_1\to r^{-1}-r,\qquad
+ k^2u_2\to1-r^{-2}.
+\]
+Substituting these into the exact three-term sums gives
+\begin{equation}
+ k^2 I_k\longrightarrow2\delta-1+e^{-2\delta},\qquad
+ k^2 Q_k\longrightarrow4\delta^2.
+ \label{eq:sharp-limits}
+\end{equation}
+For instance, the three contributions to \(k^2 I_k\)
+converge respectively to
+\(2\delta\), \(2r^{-2}-2\), and \(1-r^{-2}\).
+Only the first class contributes to the limit of \(k^2Q_k\).
+The denominator limit is strictly positive.
+Since \(I_k\to0\), both \(Q_k/I_k\) and \(V_k/I_k\)
+converge to \(\kappa(2\delta)\).
+
+These are classical states, so their ordinary and canonical moments
+agree. Taking \(\tau\) to be the uniform product state gives
+\(\osc(\log\rho-\log\tau)=\delta\).
+For the Gibbs statements choose zero local Hamiltonians and
+interaction \(-\delta/\beta\) on the \(r\)-weighted cells,
+zero elsewhere. Its specified width is exactly
+\(\delta/\beta\), and it conserves the zero background.
+This proves every optimality claim above.
+Optimality is a supremum over increasing finite dimensions
+with vanishing information; equality at positive information
+in a fixed dimension is not asserted.
+
+\section{Failure under arbitrarily small absolute perturbations}
+
+The ordinary bound cannot be made uniform by replacing exact
+conservation with small absolute commutator norms. Even small
+imaginary-time perturbations on every fixed interval do not suffice.
+
+\begin{theorem}[Separable two-qubit obstruction]\label{thm:obstruction}
+There exist faithful separable two-qubit Gibbs states
+\(\rho_n=e^{-(H_{0,n}+W_n)}\), where \(H_{0,n}\) is
+additive and \(\Tr e^{-(H_{0,n}+W_n)}=1\), such that
+\begin{align}
+ \norm{\ad_{H_{0,n}}^k(W_n)}&\longrightarrow0
+       &&\text{for every fixed integer }k\geq0, \label{eq:adsmall}\\
+ \sup_{|t|\leq T}\norm{e^{tH_{0,n}}W_ne^{-tH_{0,n}}}
+       &\longrightarrow0
+       &&\text{for every fixed }T<\infty, \label{eq:imagsmall}\\
+ \frac{V_{\ord,n}}{I_n}&\longrightarrow\infty,\qquad
+ \frac{V_{\can,n}}{I_n}\longrightarrow2. \label{eq:ratio-no-go}
+\end{align}
+Here \(k=0\) in \eqref{eq:adsmall} denotes \(W_n\) itself.
+All \(I_n,Q_{\ord,n},V_{\ord,n}\) tend to zero.
+Consequently no finite uniform linear coefficient for ordinary
+variance can depend only on strictly positive upper budgets
+for finitely many of the absolute controls
+\eqref{eq:adsmall}--\eqref{eq:imagsmall}.
+\end{theorem}
+\begin{proof}
+Fix \(B>0\) initially and put
+\[
+ p=(1+e^{B/2})^{-1},\quad
+ \tau=\operatorname{diag}(1-p,p)^{\otimes2},\quad
+ a=(1-p)^2,\quad c=p^2,\quad b=p(1-p).
+\]
+Thus \(a/c=e^B\) and \(b=\sqrt{ac}\).
+For \(0<\theta<b\), define
+\begin{equation}
+ \rho_\theta=\tau+\theta
+ (|00\rangle\langle11|+|11\rangle\langle00|).
+ \label{eq:rho-theta}
+\end{equation}
+This is faithful and has exactly the same marginals as
+\(\tau\). Thus its actual mutual-information reference
+is \(\tau\). Define
+\[
+ H_0=-\log\tau,\quad H_\theta=-\log\rho_\theta,\quad
+ W_\theta=H_\theta-H_0=-K_\theta.
+\]
+The background \(H_0\) is a sum of local Hamiltonians.
+
+These states are separable by an explicit decomposition.
+For \(j=0,1,2,3\) set
+\[
+ |\psi_j\rangle=\sqrt{1-p}\,|0\rangle+i^j\sqrt p\,|1\rangle.
+\]
+Averaging the four product projectors gives
+\[
+ \Omega_p=\frac14\sum_{j=0}^3
+ |\psi_j\rangle\langle\psi_j|
+ \otimes|\overline{\psi_j}\rangle\langle\overline{\psi_j}|
+ =\tau+b(|00\rangle\langle11|+|11\rangle\langle00|).
+\]
+All other off-diagonal entries cancel by the sums of
+the first and second powers of the fourth roots of unity.
+Consequently
+\(\rho_\theta=(1-\theta/b)\tau+(\theta/b)\Omega_p\)
+is a convex combination of separable states.
+
+Only the \(00,11\) block varies. Its eigenvalues are
+\[
+ \lambda_\pm=\frac{a+c\pm\sqrt{(a-c)^2+4\theta^2}}2.
+\]
+At fixed \(B\) they equal
+\(a+\theta^2/(a-c)+O_B(\theta^4)\) and
+\(c-\theta^2/(a-c)+O_B(\theta^4)\).
+Because the diagonal and actual marginals are fixed,
+\(I_\theta=S(\tau)-S(\rho_\theta)\). Expanding the
+two eigenvalue entropies yields
+\begin{equation}
+ I_\theta=\frac{B}{a-c}\theta^2+O_B(\theta^4).
+ \label{eq:I-expansion}
+\end{equation}
+The off-diagonal logarithm entry is
+\[
+ (K_\theta)_{00,11}
+ =\theta\frac{\log\lambda_+-\log\lambda_-}
+ {\sqrt{(a-c)^2+4\theta^2}}
+ =\frac{B}{a-c}\theta+O_B(\theta^3),
+\]
+while its changed diagonal entries are \(O_B(\theta^2)\).
+Squaring and tracing gives
+\begin{equation}
+ Q_{\ord,\theta}=
+ \frac{(a+c)B^2}{(a-c)^2}\theta^2+O_B(\theta^4).
+ \label{eq:Q-expansion}
+\end{equation}
+The even remainder follows also from the local-unitary
+symmetry \(\theta\mapsto-\theta\).
+For the canonical form, the logarithmic mean of \(a,c\)
+is \((a-c)/B\). The two off-diagonal entries therefore
+give
+\begin{equation}
+ V_{\can,\theta}
+ =\frac{2B}{a-c}\theta^2+O_B(\theta^4).
+ \label{eq:can-expansion}
+\end{equation}
+Analyticity at fixed \(B\) and the same even symmetry
+justify this remainder. Hence
+\begin{equation}
+ \lim_{\theta\to0}\frac{V_{\ord,\theta}}{I_\theta}
+ =B\frac{a+c}{a-c}=B\coth(B/2),\qquad
+ \lim_{\theta\to0}\frac{V_{\can,\theta}}{I_\theta}=2.
+ \label{eq:fixed-B}
+\end{equation}
+
+For each fixed \(B\), \(W_\theta\to0\). Each iterated
+commutator is a continuous linear map of \(W_\theta\),
+and for fixed \(T\),
+\[
+ \sup_{|t|\leq T}\norm{e^{tH_0}W_\theta e^{-tH_0}}
+ \leq e^{2T\norm{H_0}}\norm{W_\theta}\longrightarrow0.
+\]
+Now choose \(B_n=n\). For each \(n\), choose
+\(0<\theta_n<b_n\) small enough that the ordinary
+ratio is at least \(n/2\), the canonical ratio differs
+from two by at most \(1/n\), every commutator norm
+through order \(n\) is at most \(1/n\), and the
+imaginary-time supremum on \([-n,n]\) is at most \(1/n\).
+These are finitely many conditions at each fixed \(B_n\),
+all supplied by the preceding limits. This proves
+\eqref{eq:adsmall}--\eqref{eq:ratio-no-go}.
+The marginal states are fixed within each fixed-\(B\)
+perturbation family; they vary along the final sequence.
+No uniform Taylor remainder in \(B\) has been assumed.
+
+Finally \(K_n=-W_n\), so
+\(Q_{\ord,n}\leq\norm{W_n}^2\to0\), and
+\(I_n^2\leq Q_{\ord,n}\).
+This proves the assertion about absolute moments.
+Since any finite collection of strictly positive upper
+budgets is eventually satisfied, its allowed set contains
+arbitrarily large ordinary ratios.
+\end{proof}
+
+The mechanism is the established difference between arithmetic
+and logarithmic spectral weights. In an eigenbasis of \(\rho\),
+\[
+ Q_{\can}=\sum_{i,j}
+ \frac{\lambda_i-\lambda_j}{\log\lambda_i-\log\lambda_j}
+ |K_{ij}|^2,
+\]
+with the continuous value \(\lambda_i\) when the eigenvalues
+agree. An off-diagonal pair has weight
+\(\lambda_i+\lambda_j\) in \(Q_{\ord}\), and twice the
+logarithmic mean in \(Q_{\can}\).
+Their ratio is
+\[
+ \frac{2(\lambda_i-\lambda_j)}
+ {(\lambda_i+\lambda_j)(\log\lambda_i-\log\lambda_j)}
+ =\frac{\tanh(x/2)}{x/2},
+ \qquad x=\log(\lambda_i/\lambda_j).
+\]
+This familiar covariance factor \cite{LambertSorensen2023}
+suppresses a large modular gap in the canonical moment.
+Our construction places it inside mutual information
+against the state's own marginals, while preserving
+separability and making the absolute perturbations small.
+
+The simpler pure-state observation is also established:
+for a bipartite pure state, mutual-information variance
+is four times marginal entropy variance
+\cite[Lemma IV.2]{RamakrishnanTomamichelBerta2023}.
+We do not claim that generic divergence mechanism as new.
+Theorem~\ref{thm:obstruction} supplies faithful, separable
+Gibbs realizations with simultaneous perturbation controls.
+
+\section{Size, interpretation and verification}
+
+If \(W\) is a sum of interface terms, then
+\(\osc W\leq\sum_e\osc W_e\). Corollary~\ref{cor:gibbs}
+therefore gives a coefficient controlled by the total
+interface width, independently of local Hilbert-space
+dimensions and bulk energy widths. A growing interface
+can still increase the coefficient. No unrestricted
+thermodynamic-limit or infinite-dimensional theorem is
+asserted here.
+
+For \(n\) independent identical copies, \(I_n=nI\) and
+both centered variances satisfy \(V_n=nV\). For the
+canonical form this follows from factorization of
+\(\rho^{\otimes n}\), additivity of \(K\), and cancellation
+of centered cross terms; the ordinary proof is the same
+covariance calculation. Thus a single-copy bound gives
+\[
+ V_n\leq\kappa(2\delta)I_n-\frac{I_n^2}{n}.
+\]
+Applying a width \(n\delta\) to the entire product would
+give a weaker estimate. Additivity here concerns independent
+copies, not arbitrarily correlated large systems.
+
+The canonical result controls equilibrium response
+curvature, and the ordinary result controls the variance
+of the information observable under its stated symmetry.
+Neither establishes a communication capacity formula,
+a preparation-cost bound, nor a permanent network
+capacity gap. In particular, a logarithmic finite-copy
+loss does not imply a positive asymptotic loss per copy.
+
+\subsection{Formal scope}
+
+The repository is
+\begin{center}
+\url{https://github.com/WillyNilsson/thermal-information-fluctuations}.
+\end{center}
+Its Lean project uses Lean 4.33.1 and a pinned mathlib
+revision. The main formal theorem for this paper is
+\texttt{ClassicalInteraction.gibbs\_bounds\_of\_interaction\_width},
+under the namespace \texttt{FluctuationExtensions}.
+It derives both inequalities in
+Theorem~\ref{thm:classical} from an actual positive
+globally normalized finite Gibbs table. Supporting
+declarations prove the marginal identities, logarithmic
+rectangles, exponential normalization, and centered
+variance formula. The audit imports compiled modules
+and prints dependencies of the named endpoints.
+The included scalar modules also establish finite tail
+comparisons from the earlier extension work.
+
+The quantum matrix theorems, the separable counterexample,
+and the sharpness limits are written proofs. In particular,
+the operator Jensen and BMV transfer in this paper are
+not certified by the local Lean files. Separate AI
+analyses checked the noncommuting steps and fixed-parameter
+expansions; that review is not an independent human
+review and is not a proof-assistant certificate.
+Machine-readable claim statuses and saved verification
+receipts distinguish these scopes.
+
+\subsection{Numerical checks and reproducibility}
+
+The diagnostics use actual density matrices and their
+partial traces, check the common-sector
+Nussbaum--Szko{\l}a identities, evaluate the entangled
+exchange example, test the exact classical sharpness
+formulas, and evaluate the small-coherence construction
+at high precision. Random tests have a fixed seed.
+They supplement the proofs and are not used to establish
+universal inequalities.
+
+For illustration, the explicit choice
+\(\theta=e^{-B^2}\) at \(B=24\) gives
+\(V_{\ord}/I\simeq24.000000001812065\),
+\(V_{\can}/I\simeq2\), and
+\(\norm W\simeq1.68\times10^{-249}\).
+An explicit upper bound on the imaginary-time supremum
+for \(|t|\leq3\) is about \(3.13\times10^{-218}\).
+The computation uses 650 decimal digits to resolve the
+small entropy differences. The existence proof in
+Theorem~\ref{thm:obstruction} uses a diagonal selection,
+not an unproved assertion about the uniform remainder
+for this illustrative formula.
+
+\subsection{Research provenance}
+
+Willy Nilsson selected the research direction, coordinated the
+research program, and authorized publication. ChatGPT performed
+the mathematical development, written proofs, Lean formalization,
+diagnostics, literature comparisons, and manuscript preparation.
+This paper connects the companion information-unification
+and conditional-information work with the thermal extension.
+The accompanying interface note records the inspected source
+versions and their distinct proof scopes. The argument here is
+self-contained apart from the cited established mathematical
+ingredients, and does not silently inherit a formal certificate
+from a companion manuscript.
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

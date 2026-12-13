@@ -1,0 +1,82 @@
+{
+  "title": "Sharp interaction bounds for ordinary and canonical information fluctuations",
+  "logarithms": "natural",
+  "research_direction": "Willy Nilsson",
+  "technical_work": "ChatGPT",
+  "independent_human_review": false,
+  "priority_established": false,
+  "claims": [
+    {
+      "id": "classical-conditional-gibbs",
+      "paper_label": "thm:classical",
+      "status": "lean_verified",
+      "scope": "Actual finite positive normalized joint Gibbs distributions, actual marginals and conditional likelihood; arbitrary local functions and uniform conditional interaction width.",
+      "entrypoint": "FluctuationExtensions.ClassicalInteraction.gibbs_bounds_of_interaction_width",
+      "source": "formal/FluctuationExtensions/ClassicalInteraction.lean",
+      "evidence": [
+        "verification/lean-build.txt",
+        "verification/lean-audit-validation.json",
+        "verification/staged-source-match.json"
+      ],
+      "excludes": [
+        "optimality limit",
+        "countable alphabets",
+        "quantum states"
+      ]
+    },
+    {
+      "id": "canonical-mutual-information",
+      "paper_label": "thm:canonical",
+      "status": "written_proof",
+      "scope": "Finite faithful bipartite states relative to any faithful product background; actual marginal information; no commutation.",
+      "dependencies": [
+        "operator Jensen inequality",
+        "bounded-support BMV representation",
+        "scalar endpoint comparison"
+      ]
+    },
+    {
+      "id": "ordinary-conditional-information",
+      "paper_label": "thm:ordinary",
+      "status": "written_proof",
+      "scope": "Finite faithful tripartite state commuting with a faithful product background, with fully quantum conditioning register.",
+      "dependencies": [
+        "strong subadditivity",
+        "relative-entropy data processing",
+        "Nussbaum-Szkola moment identities",
+        "common spectral-sector comparison"
+      ],
+      "excludes": [
+        "arbitrary nonproduct quantum Markov background"
+      ]
+    },
+    {
+      "id": "dimension-uniform-sharpness",
+      "paper_label": "sec:sharpness",
+      "status": "written_proof",
+      "scope": "Supremum of ordinary and canonical V/I over increasing finite classical alphabets at each fixed positive interaction width.",
+      "excludes": [
+        "positive-information equality at fixed dimension"
+      ]
+    },
+    {
+      "id": "separable-small-perturbation-obstruction",
+      "paper_label": "thm:obstruction",
+      "status": "written_proof",
+      "scope": "Faithful separable two-qubit Gibbs sequence with vanishing interaction, every fixed commutator order and every fixed imaginary-time window; ordinary V/I diverges, canonical V/I tends to two.",
+      "proof_method": "Fixed-background expansions followed by diagonal selection; explicit four-phase separable decomposition.",
+      "excludes": [
+        "fixed marginals across the final sequence",
+        "discontinuity of absolute moments",
+        "a universal asymptotic proof for the illustrative theta=exp(-B^2) choice"
+      ]
+    },
+    {
+      "id": "finite-diagnostics",
+      "status": "numerically_checked",
+      "source": "diagnostics/verify.py",
+      "evidence": "verification/thermal-diagnostics.json",
+      "scope": "Seeded finite matrix tests, exact-formula evaluations and high-precision examples; no universal proof from numerical testing."
+    }
+  ]
+}

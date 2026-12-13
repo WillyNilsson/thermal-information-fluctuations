@@ -1,0 +1,36 @@
+{
+  "created_at_utc": "2026-12-13T22:44:06.043814+00:00",
+  "scope": "Staged exact copies of completed notes plus primary-source bibliography. Does not certify mathematical novelty or new formal proofs.",
+  "files": [
+    {
+      "file": "notes/CANONICAL_INTERACTION_BOUND.md",
+      "source_path": "/workspace/scratch/7b4e8a269fef/coordination/CANONICAL_INTERACTION_BOUND.md",
+      "sha256": "64d7d15c64b5a72f08170e0382948d4630851b3b0930136d89a11a628bc1d89f",
+      "bytes": 15357
+    },
+    {
+      "file": "notes/RESEARCH_INTERFACE.md",
+      "source_path": "/workspace/scratch/7b4e8a269fef/coordination/RESEARCH_INTERFACE.md",
+      "sha256": "58df6615af611596621246f12746094d9470f347e980a910729c0fa17124d048",
+      "bytes": 24353
+    },
+    {
+      "file": "notes/interface_snapshot.json",
+      "source_path": "/workspace/scratch/7b4e8a269fef/coordination/interface_snapshot.json",
+      "sha256": "a71c13800bcaffd40aa52df2bdd63ea5b296bdb1ea79dafb64ec6f170cd39e90",
+      "bytes": 22860
+    },
+    {
+      "file": "references.bib",
+      "sha256": "8f0fb273b734a077985aa7c3308355852085ae4f97ce255f12aa7d0ba80c84e6",
+      "bytes": 6586,
+      "provenance": "Primary metadata and papers; details in notes/REFERENCES_VERIFICATION.md"
+    },
+    {
+      "file": "notes/REFERENCES_VERIFICATION.md",
+      "sha256": "ab7b721988adc239bfd76e5d3b7716b8a9d7bb73a33628f23e2db36951fa1317",
+      "bytes": 8920
+    }
+  ],
+  "bibliography_finalized_at_utc": "2026-12-13T22:45:42.260756+00:00"
+}

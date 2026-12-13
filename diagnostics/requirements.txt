@@ -1,0 +1,6 @@
+# Offline verification assumes these dependencies are already installed.
+# No installation or network operation is performed by verify.py.
+# Exact versions used for the saved run appear in the JSON metadata.
+numpy>=1.24
+scipy>=1.10
+mpmath>=1.3

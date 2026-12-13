@@ -1,0 +1,13 @@
+{
+  "pdf_pages": 11,
+  "build": "Tectonic 0.17.0 (XeTeX engine), bibliography embedded in manuscript_source.tex",
+  "visual_review": "All 11 pages reviewed as rendered contact sheets; no clipping or overlap. TeX log has no undefined citations or overfull boxes.",
+  "files_sha256": {
+    "paper.tex": "af5cc808b7bab30d191648f68f5e26ad43e47376eba64a059abfb556e9df2b8e",
+    "paper.pdf": "a8592fac2e9e219699c7aa90b7101385279bc22a12434dc65465b6b35e105bae",
+    "manuscript_source.tex": "e207c45e1c6e27c959e9547689ec6f7a30efd6cb92522708c7674471fe8a074b",
+    "references.bib": "8f0fb273b734a077985aa7c3308355852085ae4f97ce255f12aa7d0ba80c84e6",
+    "submission_references.bib": "d1581d383ae4e1ca1c2b5cc2fc83c2940210676419ba5ff969925577b9f381c5"
+  },
+  "cited_reference_count": 10
+}

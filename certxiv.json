@@ -1,0 +1,5 @@
+{
+  "checks": [{"run": "diagnostics/verify.py", "timeout_seconds": 120}],
+  "lean": ["formal"],
+  "requirements": ["numpy==2.3.5", "scipy==1.17.0", "mpmath==1.3.0"]
+}
