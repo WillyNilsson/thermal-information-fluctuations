@@ -16,7 +16,8 @@
       "evidence": [
         "verification/lean-build.txt",
         "verification/lean-audit-validation.json",
-        "verification/staged-source-match.json"
+        "verification/staged-source-match.json",
+        "verification/formal-receipt.json"
       ],
       "excludes": [
         "optimality limit",

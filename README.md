@@ -65,6 +65,8 @@ It reads the saved high-precision results; it is not an additional mathematical 
 
 ## Evidence and coordination
 
+Compilation, the 13-endpoint axiom audit and the new fresh kernel replay all passed. The independent hosted execution of the same proof sources and diagnostics also passed in [GitHub Actions run 49175491998](https://github.com/WillyNilsson/thermal-information-fluctuations/actions/runs/49175491998). See [the completed local receipt](verification/formal-receipt.json) and [release status](verification/RELEASE_STATUS.md) for precise scope and provenance.
+
 - [Machine-readable claims](claims.json) map the paper's conclusions to their verification scope.
 - [Formal evidence](verification/) includes the source/version bindings and execution records.
 - [Canonical proof note](notes/CANONICAL_INTERACTION_BOUND.md) gives further state-dependent bounds and the exact fixed-coupling two-qubit decomposition.
